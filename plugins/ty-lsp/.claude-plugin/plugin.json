@@ -1,0 +1,21 @@
+{
+  "name": "ty-lsp",
+  "version": "1.0.0",
+  "description": "Python 語言伺服器 ty（Astral）：型別診斷與 code intelligence。需要 PATH 上有 ty（uv tool install ty）。",
+  "author": {
+    "name": "Andy880828"
+  },
+  "repository": "https://github.com/Andy880828/andy-claude-kit",
+  "license": "UNLICENSED",
+  "keywords": ["lsp", "python", "ty"],
+  "lspServers": {
+    "ty": {
+      "command": "ty",
+      "args": ["server"],
+      "extensionToLanguage": {
+        ".py": "python",
+        ".pyi": "python"
+      }
+    }
+  }
+}

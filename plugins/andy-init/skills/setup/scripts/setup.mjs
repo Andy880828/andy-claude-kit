@@ -348,15 +348,21 @@ export function checkLsp(root, payloadDir = PAYLOAD_DIR) {
     groups: spec.groups.map((g) => ({
       id: g.id,
       label: g.label,
-      items: g.items.map((it) => ({
-        plugin: it.plugin,
-        id: `${it.plugin}@${spec.marketplace}`,
-        languages: it.languages,
-        binary: it.binary,
-        binaryFound: onPath(it.binary),
-        pluginInstalled: installed.has(`${it.plugin}@${spec.marketplace}`),
-        installBinary: pickInstall(it.install),
-      })),
+      items: g.items.map((it) => {
+        // 項目自帶 marketplace 時以它為準（例如官方沒有、改由本 kit 提供的 ty-lsp）
+        const id = `${it.plugin}@${it.marketplace || spec.marketplace}`;
+        return {
+          plugin: it.plugin,
+          id,
+          languages: it.languages,
+          binary: it.binary,
+          binaryFound: onPath(it.binary),
+          pluginInstalled: installed.has(id),
+          installBinary: pickInstall(it.install),
+          // 同一語言的舊 LSP 還裝著會跟新的重複報診斷，列出來讓 SKILL.md 處理
+          replacedInstalled: (it.replaces || []).filter((r) => installed.has(r)),
+        };
+      }),
     })),
   };
 }

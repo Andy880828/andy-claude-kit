@@ -9,6 +9,12 @@
       "source": "./plugins/andy-init",
       "description": "環境初始化：全域 AGENTS.md、語言 rules、LSP 選裝、project-docs 與文件同步 hook",
       "category": "productivity"
+    },
+    {
+      "name": "ty-lsp",
+      "source": "./plugins/ty-lsp",
+      "description": "Python 語言伺服器 ty（取代官方 pyright-lsp；官方 marketplace 沒有 ty 版）",
+      "category": "development"
     }
   ]
 }

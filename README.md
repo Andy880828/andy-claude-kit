@@ -1,6 +1,6 @@
 # andy-claude-kit
 
-Andy 的私人 Claude Code plugin 集。目前只有一個 plugin：**andy-init**，用來在任何電腦上一鍵重建個人環境。
+Andy 的私人 Claude Code plugin 集。主要是 **andy-init**，用來在任何電腦上一鍵重建個人環境；另有 **ty-lsp**（Python 的 ty 語言伺服器，官方 marketplace 沒有，由 setup 選裝）。
 
 ## 新電腦安裝
 
@@ -41,7 +41,7 @@ claude plugin update andy-init@andy-claude-kit
 | 語言設定 | `~/.claude/settings.json` 的 `language` | 繁體中文 |
 | 子 agent 預設模型 | `~/.claude/settings.json` 的 `env.CLAUDE_CODE_SUBAGENT_MODEL` | `sonnet`：general-purpose 與沒寫 `model` 的 agent 用它；派工時明確傳 `model` 或 agent 定義有寫的仍優先（不設 `_FORCE`）。每次 setup 會重寫這個值，要改用別的模型請改 payload |
 | project-docs 偏好 | `~/.claude/project-docs.preferences.md` | 只在不存在時建立 |
-| LSP、claude-hud | Claude Code plugin | setup 時選裝 |
+| LSP、claude-hud | Claude Code plugin | setup 時選裝；Python 用本 kit 的 `ty-lsp`（取代官方 `pyright-lsp`，舊的還裝著時 setup 會提示移除） |
 | `/andy-init:project-docs` | plugin skill | 專案文件骨幹（AGENTS.md + PRD/ARCHITECTURE/ROADMAP/PROGRESS），並在專案裝上文件同步 Stop hook |
 
 setup 會在 `~/.claude/andy-init.manifest.json` 記錄每個受管檔的 hash：你手改過的檔案之後不會被覆蓋（`--force` 才會，且先備份）。
@@ -66,7 +66,7 @@ node tools/sync-upstream.mjs                   # 從上游抓最新 rules 與 ag
 
 ### 發版
 
-1. 改 `plugins/andy-init/.claude-plugin/plugin.json` 的 `version`（唯一的版本來源）
+1. 改該 plugin 的 `plugins/<name>/.claude-plugin/plugin.json` 的 `version`（各自唯一的版本來源）
    - patch：rules、文案修正｜minor：新 skill 或新 payload｜major：受管路徑或 manifest 格式變更
 2. `git commit` → `git tag vX.Y.Z` → `git push origin main --tags`
 
