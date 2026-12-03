@@ -52,6 +52,12 @@ node "<SKILL_DIR>/scripts/setup.mjs" --check-lsp
 - `binaryFound` 為 false → **不要安裝 binary**，把 `installBinary` 指令列給使用者，
   告訴他裝好後重跑 `/andy-init:setup` 就會接著裝 plugin。
   （沒有 binary 的 LSP plugin 裝了也不會動，那是假旋鈕。）
+- `id` 不在 `claude-plugins-official` 時（例如 `ty-lsp@andy-claude-kit`），本 kit 的 marketplace
+  已經加過，直接 `claude plugin install <id>`。
+
+對每個選到、且 `replacedInstalled` 非空的項目（例如裝了 ty-lsp 但 `pyright-lsp@claude-plugins-official` 還在）：
+兩個 LSP 同時掛在 `.py` 上會重複報診斷。新的 plugin 確定裝好後，**重述要移除的 plugin id** 請使用者確認，
+再執行 `claude plugin uninstall <replaced id>`；binary（例如 `npm uninstall -g pyright`）只提示，不代為移除。
 
 最後提一句 `knownGaps`（例如 `.vue` 沒有 LSP）。
 

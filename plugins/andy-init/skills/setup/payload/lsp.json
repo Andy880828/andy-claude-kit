@@ -1,6 +1,6 @@
 {
   "marketplace": "claude-plugins-official",
-  "note": "每一項對應官方 marketplace 的 <plugin>；binary 是該 plugin 的 lspServers.command，必須在 PATH 上 plugin 才有作用。",
+  "note": "每一項對應 marketplace 的 <plugin>（預設上面的 marketplace，項目自帶 marketplace 時以項目為準）；binary 是該 plugin 的 lspServers.command，必須在 PATH 上 plugin 才有作用；replaces 列出會被它取代、不該同時裝著的 plugin id。",
   "groups": [
     {
       "id": "stack",
@@ -13,10 +13,12 @@
           "install": { "all": "npm i -g typescript typescript-language-server" }
         },
         {
-          "plugin": "pyright-lsp",
-          "languages": "Python",
-          "binary": "pyright-langserver",
-          "install": { "all": "npm i -g pyright" }
+          "plugin": "ty-lsp",
+          "marketplace": "andy-claude-kit",
+          "languages": "Python（ty，取代 pyright）",
+          "binary": "ty",
+          "install": { "all": "uv tool install ty" },
+          "replaces": ["pyright-lsp@claude-plugins-official"]
         },
         {
           "plugin": "gopls-lsp",
