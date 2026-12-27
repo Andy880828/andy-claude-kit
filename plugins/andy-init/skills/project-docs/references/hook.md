@@ -21,6 +21,10 @@
 
 偏好檔「文件同步 hook」為「不要」時跳過本步驟，並在結尾說一句「沒裝 hook，文件要自己記得更新」。
 
+**判定為知識類的資料夾不裝。** hook 的「程式變更」＝ `docs/**`、根目錄 `*.md`、`.claude/**` 以外的任何變動；
+知識類的產出全是子資料夾裡的 `.md`，裝了每一輪都會被擋下來，要求同步一份不存在的 PROGRESS。
+結尾說明「知識類不裝 hook，由 ICM 每一步的 check 把關」；先前裝過的用下方「移除」拿掉。
+
 ```bash
 node "<本 skill 目錄>/assets/install-hook.mjs" <專案根目錄> --dry-run   # 先預覽
 node "<本 skill 目錄>/assets/install-hook.mjs" <專案根目錄>             # 套用

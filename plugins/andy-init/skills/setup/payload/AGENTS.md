@@ -76,6 +76,7 @@
 
 - 專案根目錄只放 `README.md`／`AGENTS.md`／`CLAUDE.md`，其餘一律進 `docs/`；`docs/` 根目錄只放全域文件，其餘分類清楚。
 - **`AGENTS.md` 是規則本體**（各家 agent 共讀）；`CLAUDE.md` 只放一行 `@AGENTS.md` 與 Claude 專屬設定，不寫規則。同一條規則只能有一個家。
+- 例外以資料夾為界：**ICM 場域**（知識類資料夾整個，或 code repo 的 `docs/map/`）內照 ICM——那裡的 `AGENTS.md` 是只指路的路由檔，根目錄有 `CONTEXT.md`。場域外照上面兩條。哪個資料夾算哪一類，判準只在 project-docs skill 一處。
 - 陷阱與警告一律留在 `AGENTS.md`——它經由 `CLAUDE.md` 的 import 每個 session 自動載入。搬進別份文件等於「只在剛好有人去讀它時才生效，而那正是最需要它時不會發生的事」。
 - 規則放 `AGENTS.md`；架構描述放 `ARCHITECTURE.md`；API／schema／欄位／路徑放 reference 並標「被指引才讀」。敘事版不准列欄位／API／路徑，否則它會變成第二份會過期的 reference。
 - 文件數量固定。新增前先答「既有哪一份不能承擔這個內容」。禁止 PLAN／TASKS／HANDOFF／AUDIT／STATUS／NOTES／TODO／CHANGELOG 這類同義檔增生。

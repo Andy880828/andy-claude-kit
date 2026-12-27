@@ -42,7 +42,8 @@ claude plugin update andy-init@andy-claude-kit
 | 子 agent 預設模型 | `~/.claude/settings.json` 的 `env.CLAUDE_CODE_SUBAGENT_MODEL` | `sonnet`：general-purpose 與沒寫 `model` 的 agent 用它；派工時明確傳 `model` 或 agent 定義有寫的仍優先（不設 `_FORCE`）。每次 setup 會重寫這個值，要改用別的模型請改 payload |
 | project-docs 偏好 | `~/.claude/project-docs.preferences.md` | 只在不存在時建立 |
 | LSP、claude-hud | Claude Code plugin | setup 時選裝；Python 用本 kit 的 `ty-lsp`（取代官方 `pyright-lsp`，舊的還裝著時 setup 會提示移除） |
-| `/andy-init:project-docs` | plugin skill | 專案文件骨幹（AGENTS.md + PRD/ARCHITECTURE/ROADMAP/PROGRESS），並在專案裝上文件同步 Stop hook |
+| `/andy-init:project-docs` | plugin skill | 文件整理的入口：先判斷資料夾是 CODE 類還是知識類。CODE 類建專案文件骨幹（AGENTS.md + PRD/ARCHITECTURE/ROADMAP/PROGRESS）並裝文件同步 Stop hook；知識類整個轉交 icm-architect |
+| `/andy-init:icm-architect` | plugin skill | 把流程或知識做成 ICM workspace（資料夾結構即 agent 架構），或替 code repo 在 `docs/map/` 建影響地圖。擷取自上游 icm-architect（英文原文＋繁中本地前言），來源與差異見 `tools/UPSTREAM.md`；附的檢查腳本需要 Python 3，沒有也能用，只是連結要人工走 |
 
 setup 會在 `~/.claude/andy-init.manifest.json` 記錄每個受管檔的 hash：你手改過的檔案之後不會被覆蓋（`--force` 才會，且先備份）。
 
@@ -61,7 +62,8 @@ setup 會在 `~/.claude/andy-init.manifest.json` 記錄每個受管檔的 hash�
 claude --plugin-dir ./plugins/andy-init        # 不安裝，直接載入本機版本測試
 claude plugin validate .                       # 檢查 marketplace 與 plugin 格式
 node --test "tests/*.test.mjs"
-node tools/sync-upstream.mjs                   # 從上游抓最新 rules 與 agents，看 git diff 決定要不要收
+node tools/sync-upstream.mjs                   # 從所有上游抓最新內容，看 git diff 決定要不要收
+node tools/sync-upstream.mjs --only icm        # 只同步一個上游（ecc｜icm）；--src icm=<目錄> 改用已 clone 的目錄
 ```
 
 ### 發版
@@ -74,5 +76,6 @@ node tools/sync-upstream.mjs                   # 從上游抓最新 rules 與 ag
 
 - 新 skill：`plugins/andy-init/skills/<name>/SKILL.md`
 - 新的上游 agent：加進 `tools/sync-upstream.mjs` 的 `AGENTS` 清單後重跑（必須是唯讀）
+- 新的上游來源：在 `tools/sync-upstream.mjs` 的 `UPSTREAMS` 加一筆（擷取函式＋`UPSTREAM.md` 段落的渲染函式）
 - 新的全域檔案：放進 `skills/setup/payload/`，在 `setup.mjs` 的 `ITEMS` 加一行
 - 用途完全不同的東西：新開 `plugins/<name>/`，並在 `.claude-plugin/marketplace.json` 加一筆

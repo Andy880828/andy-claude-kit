@@ -7,7 +7,7 @@
     {
       "name": "andy-init",
       "source": "./plugins/andy-init",
-      "description": "環境初始化：全域 AGENTS.md、語言 rules、LSP 選裝、project-docs 與文件同步 hook",
+      "description": "環境初始化：全域 AGENTS.md、語言 rules、LSP 選裝、project-docs 與文件同步 hook、icm-architect",
       "category": "productivity"
     },
     {

@@ -1,8 +1,8 @@
 ---
 name: project-docs
-description: Use when the user wants to set up, clean up, or migrate a project's documentation — 建立專案文件、整理文檔、文件太亂、接手專案要先建文件、把 HANDOFF/AUDIT/PLAN 這些散檔收斂掉、設定文件偏好、指定這個專案要哪幾份文件、把我的工程習慣套進專案文件。Asks first about the user's engineering habits (typed in, or from a file such as ENGINEERING.md) and which documents they actually want, then establishes the four-document spine (PRD / ARCHITECTURE / ROADMAP / PROGRESS) plus AGENTS.md (the rules body) with a CLAUDE.md import shell, migrates existing scattered docs into it without breaking references, defines when each file gets updated, and installs a project-level Stop hook that asks for a docs sync whenever a turn changed code.
+description: Use when the user wants to set up, clean up, or migrate the documentation of a project or folder — 建立專案文件、整理文檔、文件太亂、整理這個資料夾、接手專案要先建文件、把 HANDOFF/AUDIT/PLAN 這些散檔收斂掉、設定文件偏好、指定這個專案要哪幾份文件、把我的工程習慣套進專案文件；也包含知識類資料夾（第二大腦、知識庫、筆記資料夾、Obsidian vault、內容產線）。First classifies the target folder — a 知識類 folder is handed over to andy-init:icm-architect, a CODE 類 folder continues here. For CODE 類 it asks first about the user's engineering habits (typed in, or from a file such as ENGINEERING.md) and which documents they actually want, then establishes the four-document spine (PRD / ARCHITECTURE / ROADMAP / PROGRESS) plus AGENTS.md (the rules body) with a CLAUDE.md import shell, migrates existing scattered docs into it without breaking references, defines when each file gets updated, and installs a project-level Stop hook that asks for a docs sync whenever a turn changed code.
 argument-hint: "[init | migrate | audit | prefs]（省略時自動判斷）"
-allowed-tools: Read Write Edit Glob Grep AskUserQuestion Bash(git *) Bash(find *) Bash(wc *) Bash(ls *) Bash(cat *) Bash(node *)
+allowed-tools: Read Write Edit Glob Grep AskUserQuestion Skill Bash(git *) Bash(find *) Bash(wc *) Bash(ls *) Bash(cat *) Bash(node *)
 ---
 
 # 專案文件骨幹
@@ -21,6 +21,55 @@ docs/
 
 **四份是骨幹的預設值。** 只有在下方「什麼時候該有骨幹以外的一份」的條件成立時才增加；
 要**減少**則是使用者的選擇——先照「步驟 0」問過，不要預設他想要全部四份。
+
+---
+
+## 先判斷這個資料夾是哪一類
+
+**這張表是「知識類還是 CODE 類」的唯一判準。** `andy-init:icm-architect` 被直接叫到時也回來照這張表，不另寫一套。
+
+判斷的單位是**這次要整理的那個資料夾**，不一定是 repo 根目錄：code repo 裡的一包純筆記可以單獨是知識類。
+
+```bash
+ls -a <資料夾>
+find <資料夾> -maxdepth 2 \( -name package.json -o -name pyproject.toml -o -name go.mod -o -name Cargo.toml \
+  -o -name pom.xml -o -name "build.gradle*" -o -name "*.csproj" -o -name composer.json -o -name Gemfile \
+  -o -name Makefile -o -name Dockerfile -o -name plugin.json -o -path "*/.github/workflows" \) \
+  -not -path "*/node_modules/*"
+```
+
+由上往下，第一個符合的就是答案：
+
+| 順序 | 看到什麼 | 判定 |
+|---|---|---|
+| 1 | 使用者這次明講了（「這是筆記庫」「當成程式專案處理」） | 照他說的 |
+| 2 | 已經是 ICM 場域：根目錄同時有 `AGENTS.md` 與 `CONTEXT.md`，且有 `NN_` 編號資料夾或 `_templates/` | 知識類（沿用，不重判） |
+| 3 | 已經有本 skill 的骨幹：`docs/PROGRESS.md` 或 `docs/ARCHITECTURE.md` | CODE 類（沿用，不重判） |
+| 4 | 上面的 `find` 有結果（manifest、建置或 CI 設定），或有 `src/`／`tests/`，或檔案以原始碼為主 | CODE 類 |
+| 5 | 有 `.obsidian/`，或第 4 列的訊號一個都沒有且檔案以 `.md`、文件、逐字稿、媒體為主（夾著幾支腳本也算） | 知識類 |
+| 6 | 資料夾是空的，或只有一份 README | 沒有訊號可判——問使用者要拿它做什麼 |
+
+判完**用一行複述依據並給反悔的機會**，然後直接往下做，不另外發問（只有第 6 列才問）。
+例：「判定為知識類：沒有 manifest、有 `.obsidian/`、42 個檔案裡 39 個是 `.md`。要當 CODE 類處理就說一聲。」
+
+### 知識類 → 整個轉交 `andy-init:icm-architect`
+
+用 Skill 工具載入 `andy-init:icm-architect`（載不到就直接讀 `<本 skill 目錄>/../icm-architect/SKILL.md`），之後照它做。本 skill 到此為止：
+
+- **不建四份骨幹**，也不跑步驟 0 的文件問答——知識類的結構由 ICM 決定。
+- **不安裝文件同步 hook。** 它把 `docs/`、根目錄 `*.md`、`.claude/` 以外的變動都當成程式變更，
+  而知識類的產出全是子資料夾裡的 `.md`，每一輪都會被誤擋。結尾要說明沒裝與原因；
+  這個資料夾先前裝過就提示移除（`references/hook.md`）。
+- 使用者的工程習慣（`~/.claude/AGENTS.md`）照舊適用；只有 §10 的「根目錄只放三份」
+  「AGENTS.md 是規則本體」在 ICM 場域內不適用。
+
+### CODE 類 → 往下走本 skill
+
+- **不主動提議 ICM。** 只有使用者明講要影響地圖（「map 這個 repo」「改這個會打到什麼」）時，
+  才轉交 `andy-init:icm-architect` 建 System map，固定落在 `docs/map/`：那個資料夾以內照 ICM
+  （裡面的 `AGENTS.md` 是路由檔，不是規則本體），根目錄 `AGENTS.md` 只加一列指過去。
+- repo 裡有一包純筆記要整理 → 對**那個子資料夾**重跑上面的判斷。判為知識類就只把它交給 ICM，
+  根目錄 `AGENTS.md` 加一列路由，其餘照 CODE 類。
 
 ---
 
@@ -109,6 +158,12 @@ grep -rn "AUDIT\.md\|HANDOFF\.md\|PLAN\.md\|docs/ops/\|docs/modules/\|ADR-" \
 **引用多的文件不代表要保留原檔**——代表**遷移後必須改引用**。
 遷移的最後一步是重跑同一條 grep，確認回傳空的。
 
+<!-- icm:external-consumers -->
+**grep 只看得到這個 repo 裡面的引用。** 其他 repo、CI／排程、部署設定、別的 agent 設定檔裡寫死的路徑，
+從 repo 內部完全看不出來，搬走之後也不會報錯。grep 完**問擁有者一次**：
+「repo 外面有什麼東西會讀這些文件的路徑？」把答案列進遷移對照。
+問不到就在結尾寫明「repo 外的引用沒有查」，不要寫成「已確認沒有」。
+
 ---
 
 ## 什麼時候該有骨幹以外的一份
@@ -172,6 +227,17 @@ find docs -name "*.md" -exec wc -l {} + | sort -rn
 先寫完整套新檔案，確認內容都在，**再刪舊檔**。
 順序反過來會讓你在半途發現漏了東西卻已經沒有對照。
 
+<!-- icm:case-fold-copy-verify -->
+**開新檔或改名之前，先查目的地有沒有只差大小寫的既有檔案。** Windows 與 macOS 的檔案系統不分大小寫，
+寫入 `AGENTS.md` 會無聲蓋掉既有的 `agents.md`，而一般的檔案清單看不出這個碰撞：
+
+```bash
+find . -maxdepth 2 \( -iname "agents.md" -o -iname "claude.md" -o -ipath "./docs/*.md" \) -not -path "./node_modules/*"
+```
+
+列出的檔名與你要寫的逐一比對；只差大小寫的先交給使用者決定，不要自己蓋。
+「確認內容都在」用比對而不是印象：舊檔的每個二級標題，在新檔案群裡找得到落點，或明確標為「交給 git」。
+
 既有 `CLAUDE.md` 裡的規則與陷阱**原句搬進 `AGENTS.md`**（不改措辭），
 再把 `CLAUDE.md` 改成只剩 `@AGENTS.md` 與 Claude 專屬設定的殼。
 搬完用 grep 抽查幾條原句，確認它們只出現在 AGENTS.md 一處。
@@ -204,9 +270,34 @@ grep -rhoE "\]\(([A-Z_]+\.md)\)" docs/*.md | sort -u
 
 ---
 
+## 驗收：冷啟動走查
+
+<!-- icm:walk-test -->
+init／migrate／audit 做完、裝 hook 之前，假裝自己是**沒有任何記憶的 agent**把文件走一遍。
+前面的 grep 只驗「連結沒斷」，這一步驗的是「文件能不能用」。
+
+| 檢查 | 怎麼做 | 沒過怎麼辦 |
+|---|---|---|
+| 找得到路 | 只讀 `AGENTS.md`，再最多讀兩份，能回答「現在做到哪」與「手上這個任務該讀哪一份」 | 補 `AGENTS.md` 的指路，不是把內容搬進去 |
+| 入口不夾帶內容 | 找 `AGENTS.md` 裡不屬於規則、陷阱、指令、指路的段落（架構敘述、進度、歷史） | 搬到對應文件，原地留一行指標 |
+| 一件事一個家 | 挑三個關鍵詞（主要元件名、一條規則、一個指令）各 grep 一次，權威說法只在一份文件 | 留一處，其他改成連結 |
+| 狀態對得上磁碟 | `PROGRESS.md` 的「下一步」與 `git log -5`、`git status` 不矛盾 | 更新 PROGRESS，不是解釋差異 |
+| 開工必讀不超量 | `wc -c AGENTS.md docs/PROGRESS.md` | 見下 |
+
+<!-- icm:load-budget -->
+**開工必讀（`AGENTS.md`＋`PROGRESS.md`）合計約 8,000 tokens 以內。** 粗估：中文為主的檔案 bytes ÷ 3、
+英文為主 bytes ÷ 4——這是估計不是量測，回報時照實寫「約」。超過就把敘述搬出去或拆檔，
+因為每個 session 開工都要付一次這筆 token。使用者層的 `~/.claude/AGENTS.md` 不算在內，那不是這個專案能決定的。
+PROGRESS 被砍掉時，換成接手它職責的那一份來量。
+
+**走不通時改結構**（搬、拆、補指標），不要多寫一段「如何閱讀本文件」。
+結果用三五行回報：每一項過或沒過、量到的數字、改了什麼。
+
+---
+
 ## 最後一步：文件同步 hook
 
-**init／migrate／audit 做完都要執行這一步**（偏好檔寫「不要」時除外）。
+**init／migrate／audit 做完都要執行這一步**（偏好檔寫「不要」時除外；判定為知識類時不裝，見最上面的類型判斷）。
 它讓「更新時機」不再只靠記憶：每輪結束時若有程式變更，hook 會擋下一次，
 要求依下一節的表檢查文件。
 
@@ -223,14 +314,18 @@ node "<本 skill 目錄>/assets/install-hook.mjs" <專案根目錄>
 
 **更新時機比內容規範重要。** 沒有明確的觸發條件，文件就會過期。
 
-| 文件 | 什麼時候更新 | 什麼時候**不要**更新 |
-|---|---|---|
-| `PROGRESS.md` | 完成一段有意義的工作後 | 每個小 commit |
-| `ARCHITECTURE.md` | 新增重要元件、換資料庫、改資料流、做出影響未來的技術決策 | 一般 bug fix |
-| `ROADMAP.md` | 里程碑完成、功能增刪、優先序或方向改變 | 每個小 task |
-| `PRD.md` | **需求正式變更** | 實作方式改變 |
-| `AGENTS.md` | 新增硬性約束、發現新陷阱、指令改變 | 進度更新 |
-| `CLAUDE.md` | 幾乎不動（只有 Claude 專屬設定改變時） | 任何規則——規則一律進 AGENTS.md |
+| 文件 | 什麼時候更新 | 什麼時候**不要**更新 | 怎麼確認沒過期 |
+|---|---|---|---|
+| `PROGRESS.md` | 完成一段有意義的工作後 | 每個小 commit | 「下一步」與 `git log -5`、`git status` 對得上 |
+| `ARCHITECTURE.md` | 新增重要元件、換資料庫、改資料流、做出影響未來的技術決策 | 一般 bug fix | 文中點名的元件與路徑都 `ls` 得到 |
+| `ROADMAP.md` | 里程碑完成、功能增刪、優先序或方向改變 | 每個小 task | 標成完成的項目在 PROGRESS 或 `git log` 找得到 |
+| `PRD.md` | **需求正式變更** | 實作方式改變 | 沒有哪一條需求與現行行為矛盾卻沒被標記 |
+| `AGENTS.md` | 新增硬性約束、發現新陷阱、指令改變 | 進度更新 | 列出的指令照抄能跑；陷阱點名的檔案還在 |
+| `CLAUDE.md` | 幾乎不動（只有 Claude 專屬設定改變時） | 任何規則——規則一律進 AGENTS.md | 除了 `@AGENTS.md` 與 Claude 專屬設定沒有別的 |
+
+<!-- icm:check-per-doc -->
+最後一欄是**可以實際去做的動作**，不是「檢查是否正確」這種說法。audit 時逐列做一次；
+新增骨幹以外的文件時也要替它寫一條，寫不出確認方式的文件多半不該存在。
 
 `PROGRESS.md` 只記錄五件事：**做到哪、正在做什麼、卡在哪、下一步、
 下一個 session 必須知道的 context**。不要寫成工作日誌。
@@ -252,6 +347,11 @@ node "<本 skill 目錄>/assets/install-hook.mjs" <專案根目錄>
 | 常用指令、環境陷阱 | 部署拓撲、元件職責 |
 | **所有的「踩過的坑」** | 技術選擇與被否決的替代方案 |
 
+<!-- icm:small-entry -->
+**AGENTS.md 是規則本體，但它同時是入口：指路的部分只指路。** 每個 session 都會載入它，
+長在裡面的每一段敘述都是每次開工的固定成本。規則、陷阱、常用指令留著；
+一旦出現「這個模組的運作方式是…」這種描述，就搬到 ARCHITECTURE.md，原地留一行指標。
+
 ⚠️ **陷阱與警告不要搬出 AGENTS.md。** 它經由 CLAUDE.md 的 `@AGENTS.md` 每個 session 自動載入，
 其他文件不會。把「這裡會踩到 X」移到 ARCHITECTURE.md，等於讓它只在
 「剛好有人去讀那份文件」時才生效——而那正是最需要它的時候不會發生的事。
@@ -264,7 +364,8 @@ node "<本 skill 目錄>/assets/install-hook.mjs" <專案根目錄>
 2. **不重複**——同一件事只在一個地方是權威，其他地方用連結
 3. **不過期**——寧可寫少，不要寫了不維護
 4. **程式碼才是實作的真相**——文件寫的是 intent、constraint、state
-5. **不為了「文件完整」而建立文件**
+5. **產生的檔案不手改**——腳本產生的索引、檔案地圖、擷取物，一律改腳本後重跑，檔頭寫明由誰產生；手改的內容下次重跑就無聲消失 <!-- icm:generated-not-edited -->
+6. **不為了「文件完整」而建立文件**
 
 最後一條是本 skill 的主要目的：目標是**少量文件 + 清楚責任 + 持續更新**，
 而不是大量 Markdown + 大量重複 + 大量維護成本。
