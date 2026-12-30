@@ -48,7 +48,7 @@ node "<SKILL_DIR>/scripts/setup.mjs" --check-lsp
 輸出是 JSON：每個 LSP 的 `binaryFound`（語言伺服器在不在 PATH）與 `pluginInstalled`。
 用 **一次** `AskUserQuestion` 問兩題（都是 multiSelect）：
 
-1. 「你的技術棧」群組（`groups[id=stack]`）——選項標籤帶上狀態，例如「pyright-lsp（Python）✅ 已裝」
+1. 「你的技術棧」群組（`groups[id=stack]`）——選項標籤帶上狀態，例如「ty-lsp（Python）✅ 已裝」
 2. 「其他語言」群組（`groups[id=other]`）——選項超過 4 個時挑使用者最可能用到的 3 個，
    其餘提示可從 Other 輸入 plugin 名
 
